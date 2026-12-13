@@ -7867,7 +7867,7 @@ $('body').on('click', '.loginBtn_', function() {
         $(this).html('Please wait ...').attr('disabled', 'disabled')
 
         $.ajax({
-            url: '/api2/v2/login',
+            url: 'https://cricash-project-16xb.onrender.com/api2/v2/login',
             type: 'post',
             data: {
                 email: $('.email_login').val(),
