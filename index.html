@@ -375,6 +375,51 @@
   attachBridge();
 })();
 </script>
+
+<script>
+(function () {
+  const BACKEND_URL = "https://cricash-project-16xb.onrender.com";
+  const FRONT_HOST = "cricash-frontend.onrender.com";
+
+  function rewriteApiUrl(rawUrl) {
+    if (!rawUrl || typeof rawUrl !== "string") return rawUrl;
+    if (rawUrl.indexOf(FRONT_HOST) !== -1 && (rawUrl.indexOf("/api") !== -1 || rawUrl.indexOf("/login") !== -1 || rawUrl.indexOf("/v2/") !== -1)) {
+      return rawUrl.replace("https://" + FRONT_HOST, BACKEND_URL).replace("http://" + FRONT_HOST, BACKEND_URL);
+    }
+    if (rawUrl.startsWith("/api2/") || rawUrl.startsWith("/api/") || rawUrl.startsWith("/v2/") || rawUrl.startsWith("/mobile/")) {
+      return BACKEND_URL + rawUrl;
+    }
+    return rawUrl;
+  }
+
+  if (window.jQuery && typeof window.jQuery.ajaxPrefilter === "function") {
+    window.jQuery.ajaxPrefilter(function (options) {
+      if (options && options.url) {
+        options.url = rewriteApiUrl(String(options.url));
+      }
+    });
+  }
+
+  const origOpen = XMLHttpRequest.prototype.open;
+  XMLHttpRequest.prototype.open = function (method, url) {
+    const fixedUrl = rewriteApiUrl(String(url || ""));
+    return origOpen.call(this, method, fixedUrl, ...Array.prototype.slice.call(arguments, 2));
+  };
+
+  if (typeof window.fetch === "function") {
+    const origFetch = window.fetch.bind(window);
+    window.fetch = function (input, init) {
+      if (typeof input === "string") {
+        input = rewriteApiUrl(input);
+      } else if (input && typeof input.url === "string") {
+        input = new Request(rewriteApiUrl(input.url), input);
+      }
+      return origFetch(input, init);
+    };
+  }
+})();
+</script>
+
 </head>
 
 		<script>
