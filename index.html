@@ -8756,5 +8756,30 @@ $('.userna_input').on('keydown', function(e) {
          </script>
 
       
-         </body>
+         <script>
+(function () {
+    function hideStuckLoader() {
+        var el = document.getElementById('loader__');
+        if (el) {
+            el.style.setProperty('display', 'none', 'important');
+        }
+        document.querySelectorAll('.loading-overlay').forEach(function (ov) {
+            ov.style.setProperty('display', 'none', 'important');
+        });
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+        setTimeout(hideStuckLoader, 1200);
+    });
+    window.addEventListener('load', function () {
+        setTimeout(hideStuckLoader, 500);
+    });
+    document.addEventListener('click', function (e) {
+        if (e.target && e.target.closest('.cross_icon, [data-dismiss="modal"], .modal .close')) {
+            setTimeout(hideStuckLoader, 300);
+        }
+    });
+    setTimeout(hideStuckLoader, 3000);
+})();
+</script>
+</body>
 </html>
