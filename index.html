@@ -7644,87 +7644,6 @@ stagePadding: 0,
                 bg = '#DA4A4C';
             }
             Snackbar.show({text: message, backgroundColor: bg, showAction: false, pos: 'top-right', duration: 3000});
-        } else if (success) {
-           Snackbar.show({text: message, backgroundColor: '#5CB85C', showAction: false, pos: 'top-right', duration: 3000});
-       } else {
-           Snackbar.show({text: message, backgroundColor: '#DA4A4C', showAction: false, pos: 'top-right', duration: 3000});
-       }
-   }
-   
-</script>
-<script>
-   $('.main_bootm_text').click(function() {
-      var data1 = $(this).attr('data-id');
-       data ="#myfoot_"+data1;
-       $(".main_bootm_text").removeClass('active');
-       $(this).addClass('active');
-       $(".footeroverlay").removeClass("transUp");
-
-        
-       if($(data).hasClass('transUp')){
-         //  $(this).removeClass('active');
-         //  $(".footeroverlay").removeClass("transUp");
-         //  $(".blured-bg").css("display", "none");
-
-         let activeData='https://cricash24.com/mobile';
-         if((activeData.includes('in-play') || activeData.includes('eventDetails') || activeData.includes('sports') || activeData.includes('multiMarket')) && !(activeData.includes('sportsbook')) ){
-          $('.exch_ksr_foot').addClass('active');
-          
-         }
-          if((activeData.includes('sportsbook') )&& !(activeData.includes('mybets')) ){
-            $('.sb_ksr_foot').addClass('active');
-          }
-          if((activeData.includes('slots') || activeData.includes('casino') || activeData.includes('multiMarket')) && !(activeData.includes('casinoBets')) ){
-            $('.cas_ksr_foot').addClass('active');
-  
-         }
-         if((activeData.includes('myProfile') || activeData.includes('walletHistory') || activeData.includes('activityLog') || activeData.includes('Bets') || activeData.includes('mybets') || activeData.includes('deposit') || activeData.includes('withdraw') || activeData.includes('p2ptransfer') || activeData.includes('myTicketList')  || activeData.includes('refer&earn')   || activeData.includes('help')  ) ){
-            $('.acc_ksr_foot').addClass('active');
-         }
-       }
-       else{
-
-         $(data).addClass('transUp');
-         $(".blured-bg").css("display", "block");
-         if(data1 == 'account' || data1 == 'home'){
-            $(".blured-bg").css("display", "none");
-         }
-        
-       }
-      // alert(data)
-   //    if ($(this).hasClass("active")){
-
-   //    }
-   //   else
-   //    {
-
-   //   }
-   
-      // if ($(this).hasClass("active")){
-      //  $(this).removeClass('active');
-      //  $(".footeroverlay").removeClass("transUp");
-      //  $(".blured-bg").css("display", "none");
-      // }
-      // else{
-      //   var data = $(this).attr('data-id');
-      //    if (data == 'home' || data == 'account' ){
-      //    $('.main_bootm_text').removeClass('active');
-      //    $(".footeroverlay").removeClass("transUp");
-      //    $(".blured-bg").css("display", "none");
-      //    if(data == 'account'){
-      //       $(this).addClass('active');
-      //    }
-      //   }
-      //    else{
-         
-      //   var data ="#myfoot_"+data;
-      //    $('.main_bootm_text').removeClass('active');
-      //    $(".footeroverlay").removeClass("transUp");
-      //    $(".blured-bg").css("display", "block");
-      //    $(this).addClass('active');
-      //    $(data).addClass("transUp")
-      //    }
-      // }
         });
      
    
@@ -7888,31 +7807,22 @@ $('body').on('click', '.loginBtn_', function() {
                     window.location.href = '/restricted';
                 }
 
-                if (response.status == 200 || response.status === 'success' || response.ok === true) {
-                    notify(response.message || 'Login successful.', 'success');
-                    try {
-                        var userObj = response.user || {
-                            id: response.userId || response.id || '',
-                            username: $('.email_login').val() || '',
-                            balance: (response.balance !== undefined ? response.balance : 0)
-                        };
-                        localStorage.setItem('cricash_user', JSON.stringify(userObj));
-                    } catch (e) {}
-                    var uid = (response.user && response.user.id) || response.userId || response.id || '';
-                    let queryString = uid ? ('?uid=' + encodeURIComponent(uid) + '&logged_in=1') : '?logged_in=1';
+                if (response.status == 200) {
+                    notify(response.message, 'success')
+                    // console.log(window.location.href);
+                    // window.location.href=window.location.href
+                    let queryString = "?uid="+response.userId;
                     const searchParams = new URLSearchParams(document.location.search);
                     for (const [key, value] of searchParams.entries()) {
-                        if (key !== 'uid' && key !== 'logged_in') {
-                            queryString += '&' + encodeURIComponent(key) + '=' + encodeURIComponent(value);
-                        }
+                        queryString += "&"+key+"="+value;
                     }
-                    $('.login_popup, .login_page_and_sign_up_page').hide();
-                    $('.chrim_beforelogin').hide();
                     setTimeout(function () {
+                        // window.open('/?login=SUCCESS&lu=' + response.id + '&status=ACTIVE&active=true','_parent');
+                        // location.reload();
                         var newUrl = window.location.origin + window.location.pathname + queryString;
                         window.location.href = newUrl;
-                    }, 800);
-                }
+
+                    },1000)
                 } else {
                     if(response.redirect){
                         setTimeout(() => {
@@ -8774,47 +8684,24 @@ $('.userna_input').on('keydown', function(e) {
         setTimeout(hideStuckLoader, 500);
     });
     document.addEventListener('click', function (e) {
-        if (e.target && e.target.closest('.cross_icon, [data-dismiss="modal"], .modal .close')) {
+        if (!e.target) return;
+        if (e.target.closest('.cross_icon, [data-dismiss="modal"], .modal .close')) {
             setTimeout(hideStuckLoader, 300);
+        }
+        if (e.target.closest('.ksr__login_btn, .login_btn, .login_btn_')) {
+            var wrap = document.querySelector('.login_page_and_sign_up_page');
+            var popup = document.querySelector('.login_popup');
+            if (wrap) wrap.style.setProperty('display', 'block', 'important');
+            if (popup) popup.style.setProperty('display', 'block', 'important');
+        }
+        if (e.target.closest('.login_popup .cross_icon')) {
+            var wrap2 = document.querySelector('.login_page_and_sign_up_page');
+            var popup2 = document.querySelector('.login_popup');
+            if (popup2) popup2.style.setProperty('display', 'none', 'important');
+            if (wrap2) wrap2.style.setProperty('display', 'none', 'important');
         }
     });
     setTimeout(hideStuckLoader, 3000);
-})();
-</script>
-<script>
-(function () {
-    function openLoginModal() {
-        var wrap = document.querySelector('.login_page_and_sign_up_page');
-        var popup = document.querySelector('.login_popup');
-        if (wrap) {
-            wrap.style.setProperty('display', 'block', 'important');
-        }
-        if (popup) {
-            popup.style.setProperty('display', 'block', 'important');
-        }
-        if (window.jQuery) {
-            window.jQuery('.login_page_and_sign_up_page, .login_popup').show();
-        }
-    }
-    function closeLoginModal() {
-        var wrap = document.querySelector('.login_page_and_sign_up_page');
-        var popup = document.querySelector('.login_popup');
-        if (popup) {
-            popup.style.setProperty('display', 'none', 'important');
-        }
-        if (wrap) {
-            wrap.style.setProperty('display', 'none', 'important');
-        }
-    }
-    document.addEventListener('click', function (e) {
-        if (!e.target) return;
-        if (e.target.closest('.ksr__login_btn, .login_btn, .login_btn_')) {
-            setTimeout(openLoginModal, 50);
-        }
-        if (e.target.closest('.login_popup .cross_icon')) {
-            setTimeout(closeLoginModal, 50);
-        }
-    });
 })();
 </script>
 </body>
