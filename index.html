@@ -8781,5 +8781,41 @@ $('.userna_input').on('keydown', function(e) {
     setTimeout(hideStuckLoader, 3000);
 })();
 </script>
+<script>
+(function () {
+    function openLoginModal() {
+        var wrap = document.querySelector('.login_page_and_sign_up_page');
+        var popup = document.querySelector('.login_popup');
+        if (wrap) {
+            wrap.style.setProperty('display', 'block', 'important');
+        }
+        if (popup) {
+            popup.style.setProperty('display', 'block', 'important');
+        }
+        if (window.jQuery) {
+            window.jQuery('.login_page_and_sign_up_page, .login_popup').show();
+        }
+    }
+    function closeLoginModal() {
+        var wrap = document.querySelector('.login_page_and_sign_up_page');
+        var popup = document.querySelector('.login_popup');
+        if (popup) {
+            popup.style.setProperty('display', 'none', 'important');
+        }
+        if (wrap) {
+            wrap.style.setProperty('display', 'none', 'important');
+        }
+    }
+    document.addEventListener('click', function (e) {
+        if (!e.target) return;
+        if (e.target.closest('.ksr__login_btn, .login_btn, .login_btn_')) {
+            setTimeout(openLoginModal, 50);
+        }
+        if (e.target.closest('.login_popup .cross_icon')) {
+            setTimeout(closeLoginModal, 50);
+        }
+    });
+})();
+</script>
 </body>
 </html>
