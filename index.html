@@ -7633,14 +7633,18 @@ stagePadding: 0,
 
 
         function notify(message, success) {
-          Snackbar.show({text: message, showAction: false, pos: 'top-right', duration: 3000});
-       if (success == 'warning') {
-         Snackbar.show({text: message, backgroundColor: '#F0AD4E', showAction: false, pos: 'top-right', duration: 3000});
-       } else if (success == 'success') {
-           Snackbar.show({text: message, backgroundColor: '#5CB85C', showAction: false, pos: 'top-right', duration: 3000});
-       } else if (success == 'danger') {
-           Snackbar.show({text: message, backgroundColor: '#DA4A4C', showAction: false, pos: 'top-right', duration: 3000});
-       } else if (success) {
+            var bg = '#5CB85C';
+            if (success === 'warning') {
+                bg = '#F0AD4E';
+            } else if (success === 'danger' || success === false || success === 'error') {
+                bg = '#DA4A4C';
+            } else if (success === 'success' || success === true || success === 200 || success === '200') {
+                bg = '#5CB85C';
+            } else if (!message) {
+                bg = '#DA4A4C';
+            }
+            Snackbar.show({text: message, backgroundColor: bg, showAction: false, pos: 'top-right', duration: 3000});
+        } else if (success) {
            Snackbar.show({text: message, backgroundColor: '#5CB85C', showAction: false, pos: 'top-right', duration: 3000});
        } else {
            Snackbar.show({text: message, backgroundColor: '#DA4A4C', showAction: false, pos: 'top-right', duration: 3000});
@@ -7884,22 +7888,31 @@ $('body').on('click', '.loginBtn_', function() {
                     window.location.href = '/restricted';
                 }
 
-                if (response.status == 200) {
-                    notify(response.message, 'success')
-                    // console.log(window.location.href);
-                    // window.location.href=window.location.href
-                    let queryString = "?uid="+response.userId;
+                if (response.status == 200 || response.status === 'success' || response.ok === true) {
+                    notify(response.message || 'Login successful.', 'success');
+                    try {
+                        var userObj = response.user || {
+                            id: response.userId || response.id || '',
+                            username: $('.email_login').val() || '',
+                            balance: (response.balance !== undefined ? response.balance : 0)
+                        };
+                        localStorage.setItem('cricash_user', JSON.stringify(userObj));
+                    } catch (e) {}
+                    var uid = (response.user && response.user.id) || response.userId || response.id || '';
+                    let queryString = uid ? ('?uid=' + encodeURIComponent(uid) + '&logged_in=1') : '?logged_in=1';
                     const searchParams = new URLSearchParams(document.location.search);
                     for (const [key, value] of searchParams.entries()) {
-                        queryString += "&"+key+"="+value;
+                        if (key !== 'uid' && key !== 'logged_in') {
+                            queryString += '&' + encodeURIComponent(key) + '=' + encodeURIComponent(value);
+                        }
                     }
+                    $('.login_popup, .login_page_and_sign_up_page').hide();
+                    $('.chrim_beforelogin').hide();
                     setTimeout(function () {
-                        // window.open('/?login=SUCCESS&lu=' + response.id + '&status=ACTIVE&active=true','_parent');
-                        // location.reload();
                         var newUrl = window.location.origin + window.location.pathname + queryString;
                         window.location.href = newUrl;
-
-                    },1000)
+                    }, 800);
+                }
                 } else {
                     if(response.redirect){
                         setTimeout(() => {
